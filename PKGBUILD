@@ -1,10 +1,10 @@
-# Maintainer: zatr554 <zatr554@example.com>
+# Maintainer: sumtig <sumtig@example.com>
 pkgname=bmatrix
 pkgver=1.2.0
 pkgrel=1
 pkgdesc="A matrix rain terminal effect with smooth fading trails, white heads, and truecolor support"
 arch=('x86_64' 'i686' 'armv7h' 'aarch64')
-url="https://github.com/zatr554/bmatrix"
+url="https://github.com/sumtig/bmatrix"
 license=('MIT')
 depends=('glibc')
 makedepends=('gcc' 'make')
