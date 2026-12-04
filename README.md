@@ -14,6 +14,10 @@ windows.
 
     make
 
+## Install
+
+It's now hosted on pacman! i havent tested it yet, but the command is CERTAINLY `sudo pacman -S bmatrix`.
+
 ## Run
 
     ./bmatrix                     default green rain
