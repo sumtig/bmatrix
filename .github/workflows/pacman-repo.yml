@@ -23,7 +23,7 @@ jobs:
           pacman -Syu --noconfirm git
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-          chown -R builder:builder /__w/bmatrix/bmatrix
+          chown -R builder:builder "$GITHUB_WORKSPACE"
 
       - name: Build package with makepkg
         run: |
@@ -35,16 +35,11 @@ jobs:
         run: |
           cd /tmp/repo
           repo-add bmatrix.db.tar.gz *.pkg.tar.zst
+          mkdir -p "$GITHUB_WORKSPACE/repo-out"
+          cp /tmp/repo/* "$GITHUB_WORKSPACE/repo-out/"
 
       - name: Deploy to gh-pages branch
-        run: |
-          chown -R root:root /__w/bmatrix/bmatrix
-          cd /__w/bmatrix/bmatrix
-          git checkout --orphan gh-pages
-          git rm -rf .
-          cp /tmp/repo/* .
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "Update pacman repo"
-          git push -f origin gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./repo-out
