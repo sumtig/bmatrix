@@ -1,0 +1,47 @@
+name: Build & Publish Pacman Repo
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-repo:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up build environment
+        run: |
+          pacman -Syu --noconfirm git
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chown -R builder:builder /__w/bmatrix/bmatrix
+
+      - name: Build package with makepkg
+        run: |
+          mkdir -p /tmp/repo
+          chown builder:builder /tmp/repo
+          su builder -c "PKGDEST=/tmp/repo makepkg -s --noconfirm"
+
+      - name: Generate pacman database
+        run: |
+          cd /tmp/repo
+          repo-add bmatrix.db.tar.gz *.pkg.tar.zst
+
+      - name: Deploy to gh-pages branch
+        run: |
+          cd /tmp/repo
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add .
+          git commit -m "Update pacman repo"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@https://github.com{{ github.repository }}.git" gh-pages
